@@ -1,0 +1,9 @@
+[project]
+name = "robot-ichsan"
+version = "0.1.0"
+description = "Robotics monorepo with PID control software and simulation"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["software"]
+testpaths = ["tests"]
