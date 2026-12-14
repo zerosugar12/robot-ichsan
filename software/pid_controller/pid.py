@@ -20,6 +20,17 @@ class PIDController:
         self._prev_error: float | None = None
 
     def update(self, measurement: float, dt: float) -> float:
-        """Compute proportional control output for the current measurement."""
+        """Compute PID control output for the current measurement and time step."""
+        if dt <= 0.0:
+            raise ValueError("dt must be positive")
+
         error = self.setpoint - measurement
-        return self.kp * error
+        self._integral += error * dt
+
+        if self._prev_error is None:
+            derivative = 0.0
+        else:
+            derivative = (error - self._prev_error) / dt
+        self._prev_error = error
+
+        return (self.kp * error) + (self.ki * self._integral) + (self.kd * derivative)
