@@ -39,3 +39,27 @@ def test_non_positive_dt_raises_value_error() -> None:
         pid.update(measurement=0.0, dt=0.0)
     with pytest.raises(ValueError, match="dt must be positive"):
         pid.update(measurement=0.0, dt=-0.1)
+
+
+def test_output_limits_clamp_and_prevent_integral_windup() -> None:
+    pid = PIDController(
+        kp=1.0,
+        ki=1.0,
+        kd=0.0,
+        setpoint=10.0,
+        output_limits=(-5.0, 5.0),
+    )
+    # Large positive error saturates output at 5.0 across multiple steps;
+    # integral must not wind up while saturated.
+    for _ in range(10):
+        assert pid.update(measurement=0.0, dt=1.0) == pytest.approx(5.0)
+
+    # Once measurement approaches setpoint (error = 2.0), output drops out of
+    # saturation immediately instead of staying pinned at 5.0 by wound-up integral.
+    recovered = pid.update(measurement=8.0, dt=1.0)
+    assert recovered == pytest.approx(4.0)
+
+
+def test_invalid_output_limits_raise_value_error() -> None:
+    with pytest.raises(ValueError, match="output_limits"):
+        PIDController(kp=1.0, output_limits=(10.0, 5.0))
