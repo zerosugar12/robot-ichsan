@@ -19,6 +19,15 @@ class PIDController:
         self._integral = 0.0
         self._prev_error: float | None = None
 
+    def reset(self) -> None:
+        """Reset accumulated integral and previous error history."""
+        self._integral = 0.0
+        self._prev_error = None
+
+    def set_target(self, setpoint: float) -> None:
+        """Update the controller target setpoint."""
+        self.setpoint = setpoint
+
     def update(self, measurement: float, dt: float) -> float:
         """Compute PID control output for the current measurement and time step."""
         if dt <= 0.0:
